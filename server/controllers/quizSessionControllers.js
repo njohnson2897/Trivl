@@ -1,6 +1,6 @@
 import { QuizSession, DailyQuestions, Score, User, Challenge } from "../models/index.js";
 import { fetchTriviaQuestions } from "../utils/trivia.js";
-import { toDateCT } from "../utils/dates.js";
+import { toDateCT } from "../utils/dates.ts";
 import { checkAchievements } from "./achievementControllers.js";
 
 const MODES = ["daily", "blitz", "category", "survival", "zen", "challenge"];

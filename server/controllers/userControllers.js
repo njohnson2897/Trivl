@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import { User, Score, Achievement } from "../models/index.js";
 import { Op, QueryTypes } from "sequelize";
 import sequelize from "../config/connection.js";
-import { toDateCT } from "../utils/dates.js";
+import { toDateCT } from "../utils/dates.ts";
 import { findFriends } from "./friendControllers.js";
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,30}$/;

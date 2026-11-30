@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { toDateCT } from "./dates.js";
+import { toDateCT } from "./dates.ts";
 
 describe("toDateCT", () => {
   it("formats a date as YYYY-MM-DD", () => {
