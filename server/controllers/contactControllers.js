@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { escapeHtml } from "../utils/escapeHtml.js";
+import { escapeHtml } from "../utils/escapeHtml.ts";
 
 // Create a transporter using environment variables
 const transporter = nodemailer.createTransport({

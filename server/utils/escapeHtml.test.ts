@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { escapeHtml } from "./escapeHtml.js";
+import { escapeHtml } from "./escapeHtml.ts";
 
 describe("escapeHtml", () => {
   it("escapes the five characters that matter in HTML", () => {
