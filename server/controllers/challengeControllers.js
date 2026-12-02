@@ -1,5 +1,5 @@
 import { Challenge, User, UserFriends } from "../models/index.js";
-import { fetchTriviaQuestions } from "../utils/trivia.js";
+import { fetchTriviaQuestions } from "../utils/trivia.ts";
 import { Op } from "sequelize";
 
 // Never sent to the browser: quiz sessions serve the questions and grade the answers.

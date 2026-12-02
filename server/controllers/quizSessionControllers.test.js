@@ -83,7 +83,7 @@ vi.mock("../models/index.js", () => ({
   User: fakes.User,
   Challenge: fakes.Challenge,
 }));
-vi.mock("../utils/trivia.js", () => ({ fetchTriviaQuestions: fakes.fetchTriviaQuestions }));
+vi.mock("../utils/trivia.ts", () => ({ fetchTriviaQuestions: fakes.fetchTriviaQuestions }));
 vi.mock("./achievementControllers.js", () => ({ checkAchievements: fakes.checkAchievements }));
 
 import { startSession, getSession, submitAnswer } from "./quizSessionControllers.js";

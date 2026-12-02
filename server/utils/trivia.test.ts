@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { fetchTriviaQuestions } from "./trivia.js";
+import { fetchTriviaQuestions } from "./trivia.ts";
 
 // Replace the global fetch with a fake that returns `body` with `status`.
-const fakeFetch = (body, status = 200) =>
+const fakeFetch = (body: unknown, status = 200) =>
   vi.stubGlobal(
     "fetch",
     vi.fn(async () => ({ ok: status < 400, status, json: async () => body }))
