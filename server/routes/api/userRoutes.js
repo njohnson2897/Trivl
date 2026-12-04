@@ -10,7 +10,7 @@ import {
   getCooldownStatus,
 } from "../../controllers/userControllers.js";
 import { authenticateToken } from "../../middleware/auth.ts";
-import { loginLimiter, registerLimiter } from "../../middleware/rateLimiters.js";
+import { loginLimiter, registerLimiter } from "../../middleware/rateLimiters.ts";
 
 const router = express.Router();
 
