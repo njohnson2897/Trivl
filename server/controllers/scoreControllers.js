@@ -1,5 +1,5 @@
 import { QueryTypes } from "sequelize";
-import sequelize from "../config/connection.js";
+import sequelize from "../config/connection.ts";
 import Score from "../models/Score.js";
 import User from "../models/User.js";
 

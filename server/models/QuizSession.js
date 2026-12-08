@@ -1,5 +1,5 @@
 import { Model, DataTypes } from "sequelize";
-import sequelize from "../config/connection.js";
+import sequelize from "../config/connection.ts";
 
 // One row per quiz played. The server keeps the questions (with answers)
 // and grades every answer, so the browser never sees a correct answer early.

@@ -2,7 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 
-import sequelize from "./config/connection.js";
+import sequelize from "./config/connection.ts";
 import routes from "./routes/index.js";
 
 dotenv.config();

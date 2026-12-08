@@ -1,5 +1,5 @@
 import { Model, DataTypes } from "sequelize";
-import sequelize from "../config/connection.js";
+import sequelize from "../config/connection.ts";
 
 class Challenge extends Model {}
 
