@@ -1,7 +1,22 @@
-import { Model, DataTypes } from "sequelize";
+import {
+  Model,
+  DataTypes,
+  type CreationOptional,
+  type InferAttributes,
+  type InferCreationAttributes,
+} from "sequelize";
 import sequelize from "../config/connection.ts";
+import type { TriviaQuestion } from "../utils/trivia.ts";
 
-class DailyQuestions extends Model {}
+class DailyQuestions extends Model<
+  InferAttributes<DailyQuestions>,
+  InferCreationAttributes<DailyQuestions>
+> {
+  declare id: CreationOptional<number>;
+  declare date: string; // YYYY-MM-DD
+  declare questions: TriviaQuestion[];
+  declare created_at: CreationOptional<Date>;
+}
 
 DailyQuestions.init(
   {

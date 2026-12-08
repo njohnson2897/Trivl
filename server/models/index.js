@@ -2,7 +2,7 @@ import User from "./User.js";
 import Score from "./Score.js";
 import UserFriends from "./UserFriends.js";
 import Achievement from "./Achievement.js";
-import DailyQuestions from "./DailyQuestions.js";
+import DailyQuestions from "./DailyQuestions.ts";
 import Challenge from "./Challenge.js";
 import QuizSession from "./QuizSession.js";
 
