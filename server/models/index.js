@@ -1,6 +1,6 @@
 import User from "./User.js";
 import Score from "./Score.js";
-import UserFriends from "./UserFriends.js";
+import UserFriends from "./UserFriends.ts";
 import Achievement from "./Achievement.js";
 import DailyQuestions from "./DailyQuestions.ts";
 import Challenge from "./Challenge.js";

@@ -1,7 +1,22 @@
-import { Model, DataTypes } from "sequelize";
+import {
+  Model,
+  DataTypes,
+  type CreationOptional,
+  type InferAttributes,
+  type InferCreationAttributes,
+} from "sequelize";
 import sequelize from "../config/connection.ts";
 
-class UserFriends extends Model {}
+class UserFriends extends Model<
+  InferAttributes<UserFriends>,
+  InferCreationAttributes<UserFriends>
+> {
+  declare id: CreationOptional<number>;
+  declare userId: number; // who sent the request
+  declare friendId: number; // who received it
+  declare status: CreationOptional<"pending" | "accepted" | "blocked">;
+  declare createdAt: CreationOptional<Date>;
+}
 
 UserFriends.init(
   {

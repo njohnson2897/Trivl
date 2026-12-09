@@ -1,7 +1,7 @@
 import Achievement from "../models/Achievement.js";
 import User from "../models/User.js";
 import Score from "../models/Score.js";
-import UserFriends from "../models/UserFriends.js";
+import UserFriends from "../models/UserFriends.ts";
 
 // Define all possible achievements
 const allAchievements = [
