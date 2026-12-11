@@ -1,4 +1,4 @@
-import Achievement from "../models/Achievement.js";
+import Achievement from "../models/Achievement.ts";
 import User from "../models/User.js";
 import Score from "../models/Score.js";
 import UserFriends from "../models/UserFriends.ts";

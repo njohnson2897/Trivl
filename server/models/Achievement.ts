@@ -1,7 +1,24 @@
-import { Model, DataTypes } from "sequelize";
+import {
+  Model,
+  DataTypes,
+  type CreationOptional,
+  type InferAttributes,
+  type InferCreationAttributes,
+} from "sequelize";
 import sequelize from "../config/connection.ts";
 
-class Achievement extends Model {}
+class Achievement extends Model<
+  InferAttributes<Achievement>,
+  InferCreationAttributes<Achievement>
+> {
+  declare id: CreationOptional<number>;
+  declare name: string;
+  declare description: string;
+  declare criteria: { type: string; value: number };
+  declare icon: string;
+  declare user_id: number;
+  declare date_achieved: CreationOptional<Date | null>;
+}
 
 Achievement.init(
   {
