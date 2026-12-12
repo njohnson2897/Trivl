@@ -1,9 +1,37 @@
-import { Model, DataTypes } from "sequelize";
+import {
+  Model,
+  DataTypes,
+  type CreationOptional,
+  type InferAttributes,
+  type InferCreationAttributes,
+} from "sequelize";
 import sequelize from "../config/connection.ts";
+import type { TriviaQuestion } from "../utils/trivia.ts";
 
 // One row per quiz played. The server keeps the questions (with answers)
 // and grades every answer, so the browser never sees a correct answer early.
-class QuizSession extends Model {}
+export type QuizMode = "daily" | "blitz" | "category" | "survival" | "zen" | "challenge";
+
+/** One graded answer. `answer` is null when time ran out. */
+export type QuizAnswer = { answer: string | null; correct: boolean };
+
+class QuizSession extends Model<
+  InferAttributes<QuizSession>,
+  InferCreationAttributes<QuizSession>
+> {
+  declare id: CreationOptional<string>;
+  declare user_id: number | null;
+  declare mode: QuizMode;
+  declare settings: CreationOptional<{ timeLimit?: number; category?: string; challengeId?: number }>;
+  declare daily_date: CreationOptional<string | null>;
+  declare questions: TriviaQuestion[];
+  declare answers: CreationOptional<QuizAnswer[]>;
+  declare started_at: CreationOptional<Date>;
+  declare question_started_at: CreationOptional<Date>;
+  declare finished_at: CreationOptional<Date | null>;
+  declare score: CreationOptional<number | null>;
+  declare time_taken: CreationOptional<number | null>;
+}
 
 QuizSession.init(
   {

@@ -4,7 +4,7 @@ import UserFriends from "./UserFriends.ts";
 import Achievement from "./Achievement.ts";
 import DailyQuestions from "./DailyQuestions.ts";
 import Challenge from "./Challenge.js";
-import QuizSession from "./QuizSession.js";
+import QuizSession from "./QuizSession.ts";
 
 // Define relationships
 Score.belongsTo(User, {
