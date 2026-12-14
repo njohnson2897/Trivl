@@ -3,7 +3,7 @@ import Score from "./Score.js";
 import UserFriends from "./UserFriends.ts";
 import Achievement from "./Achievement.ts";
 import DailyQuestions from "./DailyQuestions.ts";
-import Challenge from "./Challenge.js";
+import Challenge from "./Challenge.ts";
 import QuizSession from "./QuizSession.ts";
 
 // Define relationships

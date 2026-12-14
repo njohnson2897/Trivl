@@ -1,7 +1,33 @@
-import { Model, DataTypes } from "sequelize";
+import {
+  Model,
+  DataTypes,
+  type CreationOptional,
+  type InferAttributes,
+  type InferCreationAttributes,
+} from "sequelize";
 import sequelize from "../config/connection.ts";
+import type { TriviaQuestion } from "../utils/trivia.ts";
+import type { QuizAnswer } from "./QuizSession.ts";
 
-class Challenge extends Model {}
+class Challenge extends Model<
+  InferAttributes<Challenge>,
+  InferCreationAttributes<Challenge>
+> {
+  declare id: CreationOptional<number>;
+  declare challengerId: number;
+  declare challengedId: number;
+  declare questions: TriviaQuestion[];
+  declare status: CreationOptional<"pending" | "in_progress" | "completed">;
+  declare challengerScore: CreationOptional<number | null>;
+  declare challengedScore: CreationOptional<number | null>;
+  declare challengerTimeTaken: CreationOptional<number | null>;
+  declare challengedTimeTaken: CreationOptional<number | null>;
+  declare challengerAnswers: CreationOptional<QuizAnswer[] | null>;
+  declare challengedAnswers: CreationOptional<QuizAnswer[] | null>;
+  declare winnerId: CreationOptional<number | null>;
+  declare createdAt: CreationOptional<Date>;
+  declare completedAt: CreationOptional<Date | null>;
+}
 
 Challenge.init(
   {
