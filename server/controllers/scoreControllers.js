@@ -1,6 +1,6 @@
 import { QueryTypes } from "sequelize";
 import sequelize from "../config/connection.ts";
-import Score from "../models/Score.js";
+import Score from "../models/Score.ts";
 import User from "../models/User.js";
 
 const LEADERBOARD_MODES = ["daily", "blitz", "category", "survival"];

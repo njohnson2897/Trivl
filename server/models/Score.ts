@@ -1,7 +1,28 @@
-import { Model, DataTypes } from "sequelize";
+import {
+  Model,
+  DataTypes,
+  type CreationOptional,
+  type InferAttributes,
+  type InferCreationAttributes,
+} from "sequelize";
 import sequelize from "../config/connection.ts";
 
-class Score extends Model {}
+class Score extends Model<InferAttributes<Score>, InferCreationAttributes<Score>> {
+  declare id: CreationOptional<number>;
+  declare quiz_score: number;
+  declare quiz_difficulty: string; // the time limit for Blitz, otherwise the usual difficulty
+  declare categories: CreationOptional<string[] | null>;
+  declare is_niche: CreationOptional<boolean[] | null>;
+  declare time_taken: number;
+  declare quiz_mode: CreationOptional<"daily" | "blitz" | "category" | "survival" | "challenge">;
+  declare category_name: CreationOptional<string | null>;
+  declare date_taken: CreationOptional<Date>;
+  declare user_id: number;
+  declare challenge_id: CreationOptional<number | null>;
+  declare opponent_id: CreationOptional<number | null>;
+  declare opponent_username: CreationOptional<string | null>;
+  declare won_challenge: CreationOptional<boolean | null>;
+}
 
 Score.init(
   {

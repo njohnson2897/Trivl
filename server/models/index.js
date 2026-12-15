@@ -1,5 +1,5 @@
 import User from "./User.js";
-import Score from "./Score.js";
+import Score from "./Score.ts";
 import UserFriends from "./UserFriends.ts";
 import Achievement from "./Achievement.ts";
 import DailyQuestions from "./DailyQuestions.ts";

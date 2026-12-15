@@ -1,6 +1,6 @@
 import Achievement from "../models/Achievement.ts";
 import User from "../models/User.js";
-import Score from "../models/Score.js";
+import Score from "../models/Score.ts";
 import UserFriends from "../models/UserFriends.ts";
 
 // Define all possible achievements
