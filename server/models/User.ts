@@ -1,7 +1,29 @@
-import { Model, DataTypes } from "sequelize";
+import {
+  Model,
+  DataTypes,
+  type CreationOptional,
+  type InferAttributes,
+  type InferCreationAttributes,
+} from "sequelize";
 import sequelize from "../config/connection.ts";
 
-class User extends Model {}
+class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
+  declare id: CreationOptional<number>;
+  declare username: string;
+  declare email: string;
+  declare password: string; // only loaded with the withPassword scope
+  declare isPublic: CreationOptional<boolean>;
+  declare shareScores: CreationOptional<boolean>;
+  declare showOnline: CreationOptional<boolean>;
+  declare theme: CreationOptional<"light" | "dark">;
+  declare notifications: CreationOptional<boolean>;
+  declare emailNotifications: CreationOptional<boolean>;
+  declare soundEnabled: CreationOptional<boolean>;
+  declare difficulty: CreationOptional<"easy" | "medium" | "hard">;
+  declare language: CreationOptional<"english" | "spanish" | "french" | "german">;
+  declare lastQuizDate: CreationOptional<Date | null>;
+  declare createdAt: CreationOptional<Date>;
+}
 
 User.init(
   {

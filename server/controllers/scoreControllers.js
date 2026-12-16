@@ -1,7 +1,7 @@
 import { QueryTypes } from "sequelize";
 import sequelize from "../config/connection.ts";
 import Score from "../models/Score.ts";
-import User from "../models/User.js";
+import User from "../models/User.ts";
 
 const LEADERBOARD_MODES = ["daily", "blitz", "category", "survival"];
 const LEADERBOARD_SORTS = ["averageScore", "bestScore", "gamesPlayed"];

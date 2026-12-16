@@ -1,5 +1,5 @@
 import Achievement from "../models/Achievement.ts";
-import User from "../models/User.js";
+import User from "../models/User.ts";
 import Score from "../models/Score.ts";
 import UserFriends from "../models/UserFriends.ts";
 
