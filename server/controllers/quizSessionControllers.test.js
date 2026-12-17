@@ -76,7 +76,7 @@ const fakes = vi.hoisted(() => {
   };
 });
 
-vi.mock("../models/index.js", () => ({
+vi.mock("../models/index.ts", () => ({
   QuizSession: fakes.QuizSession,
   DailyQuestions: fakes.DailyQuestions,
   Score: fakes.Score,

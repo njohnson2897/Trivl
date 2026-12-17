@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { User, Score, Achievement } from "../models/index.js";
+import { User, Score, Achievement } from "../models/index.ts";
 import { Op, QueryTypes } from "sequelize";
 import sequelize from "../config/connection.ts";
 import { toDateCT } from "../utils/dates.ts";

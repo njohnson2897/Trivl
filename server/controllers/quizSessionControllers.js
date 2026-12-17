@@ -1,4 +1,4 @@
-import { QuizSession, DailyQuestions, Score, User, Challenge } from "../models/index.js";
+import { QuizSession, DailyQuestions, Score, User, Challenge } from "../models/index.ts";
 import { fetchTriviaQuestions } from "../utils/trivia.ts";
 import { toDateCT } from "../utils/dates.ts";
 import { checkAchievements } from "./achievementControllers.js";

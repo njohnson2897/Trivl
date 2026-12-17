@@ -1,4 +1,4 @@
-import { Challenge, User, UserFriends } from "../models/index.js";
+import { Challenge, User, UserFriends } from "../models/index.ts";
 import { fetchTriviaQuestions } from "../utils/trivia.ts";
 import { Op } from "sequelize";
 

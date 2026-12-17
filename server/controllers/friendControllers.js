@@ -1,5 +1,5 @@
 import { Op } from "sequelize";
-import { UserFriends, User } from "../models/index.js";
+import { UserFriends, User } from "../models/index.ts";
 
 /** Everyone with an accepted friendship with this user, in either direction. */
 export const findFriends = async (userId) => {
