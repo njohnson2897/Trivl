@@ -1,7 +1,4 @@
-import Achievement from "../models/Achievement.ts";
-import User from "../models/User.ts";
-import Score from "../models/Score.ts";
-import UserFriends from "../models/UserFriends.ts";
+import { Achievement, User, Score, UserFriends } from "../models/index.ts";
 
 // Define all possible achievements
 const allAchievements = [
