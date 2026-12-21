@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { escapeHtml } from "../utils/escapeHtml.ts";
+import type { Request, Response } from "express";
 
 // Create a transporter using environment variables
 const transporter = nodemailer.createTransport({
@@ -13,7 +14,7 @@ const transporter = nodemailer.createTransport({
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_MESSAGE_LENGTH = 5000;
 
-export const sendContactEmail = async (req, res) => {
+export const sendContactEmail = async (req: Request, res: Response) => {
   const email = typeof req.body.email === "string" ? req.body.email.trim() : "";
   const message =
     typeof req.body.message === "string" ? req.body.message.trim() : "";
@@ -35,7 +36,7 @@ export const sendContactEmail = async (req, res) => {
       replyTo: email, // Set reply-to as the sender's email
       subject: "New Contact Form Submission",
       text: `New message from: ${email}\n\nMessage:\n${message}`,
-            html: `
+      html: `
         <h3>New Contact Form Submission</h3>
         <p><strong>From:</strong> ${escapeHtml(email)}</p>
         <p><strong>Message:</strong></p>
