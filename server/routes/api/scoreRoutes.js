@@ -1,5 +1,5 @@
 import express from "express";
-import { getScoresByUser, getLeaderboard } from "../../controllers/scoreControllers.js";
+import { getScoresByUser, getLeaderboard } from "../../controllers/scoreControllers.ts";
 import { authenticateToken } from "../../middleware/auth.ts";
 
 const router = express.Router();

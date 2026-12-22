@@ -1,16 +1,22 @@
 import { QueryTypes } from "sequelize";
+import type { Request, Response } from "express";
 import sequelize from "../config/connection.ts";
 import { Score, User } from "../models/index.ts";
 
 const LEADERBOARD_MODES = ["daily", "blitz", "category", "survival"];
 const LEADERBOARD_SORTS = ["averageScore", "bestScore", "gamesPlayed"];
 
+type LeaderboardQuery = { mode?: string; timeLimit?: string; category?: string; sortBy?: string };
+
 // GET /api/scores/leaderboard?mode=blitz&timeLimit=30&sortBy=averageScore
 // Top 100 players for one mode, ranked by the database.
-export const getLeaderboard = async (req, res) => {
-  const { mode, timeLimit = null, category = null } = req.query;
-  // sortBy goes straight into the SQL below, so only allow known column names.
-  const sortBy = LEADERBOARD_SORTS.includes(req.query.sortBy) ? req.query.sortBy : "averageScore";
+export const getLeaderboard = async (
+  req: Request<{}, unknown, unknown, LeaderboardQuery>,
+  res: Response
+) => {
+  const { mode = "", timeLimit = null, category = null, sortBy = "" } = req.query;
+  // orderBy goes straight into the SQL below, so only allow known column names.
+  const orderBy = LEADERBOARD_SORTS.includes(sortBy) ? sortBy : "averageScore";
 
   if (!LEADERBOARD_MODES.includes(mode)) {
     return res.status(400).json({ error: "Unknown quiz mode" });
@@ -29,7 +35,7 @@ export const getLeaderboard = async (req, res) => {
          AND (:timeLimit IS NULL OR s.quiz_difficulty = :timeLimit)
          AND (:category IS NULL OR s.category_name = :category)
        GROUP BY u.id
-       ORDER BY "${sortBy}" DESC
+       ORDER BY "${orderBy}" DESC
        LIMIT 100`,
       { replacements: { mode, timeLimit, category }, type: QueryTypes.SELECT }
     );
@@ -41,7 +47,7 @@ export const getLeaderboard = async (req, res) => {
 };
 
 // GET scores by user ID
-export const getScoresByUser = async (req, res) => {
+export const getScoresByUser = async (req: Request, res: Response) => {
   try {
     const { userId } = req.params;
 
@@ -53,7 +59,7 @@ export const getScoresByUser = async (req, res) => {
 
     // Get all scores for the user, ordered by date (most recent first)
     const scores = await Score.findAll({
-      where: { user_id: userId },
+      where: { user_id: Number(userId) },
       order: [["date_taken", "DESC"]],
     });
 
