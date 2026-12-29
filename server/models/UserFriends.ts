@@ -4,8 +4,10 @@ import {
   type CreationOptional,
   type InferAttributes,
   type InferCreationAttributes,
+  type NonAttribute,
 } from "sequelize";
 import sequelize from "../config/connection.ts";
+import type User from "./User.ts";
 
 class UserFriends extends Model<
   InferAttributes<UserFriends>,
@@ -16,6 +18,10 @@ class UserFriends extends Model<
   declare friendId: number; // who received it
   declare status: CreationOptional<"pending" | "accepted" | "blocked">;
   declare createdAt: CreationOptional<Date>;
+
+  // Only loaded when a query asks for them with `include` (see models/index.ts)
+  declare user?: NonAttribute<User>;
+  declare friend?: NonAttribute<User>;
 }
 
 UserFriends.init(

@@ -6,7 +6,7 @@ import {
   rejectFriendRequest,
   getFriendRequests,
   getFriendsList,
-} from "../../controllers/friendControllers.js";
+} from "../../controllers/friendControllers.ts";
 
 const router = express.Router();
 

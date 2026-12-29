@@ -4,7 +4,7 @@ import { User, Score, Achievement } from "../models/index.ts";
 import { Op, QueryTypes } from "sequelize";
 import sequelize from "../config/connection.ts";
 import { toDateCT } from "../utils/dates.ts";
-import { findFriends } from "./friendControllers.js";
+import { findFriends } from "./friendControllers.ts";
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,30}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

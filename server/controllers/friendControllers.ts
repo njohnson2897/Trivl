@@ -1,8 +1,9 @@
 import { Op } from "sequelize";
+import type { Request, Response } from "express";
 import { UserFriends, User } from "../models/index.ts";
 
 /** Everyone with an accepted friendship with this user, in either direction. */
-export const findFriends = async (userId) => {
+export const findFriends = async (userId: number) => {
   const friendships = await UserFriends.findAll({
     where: {
       status: "accepted",
@@ -14,17 +15,17 @@ export const findFriends = async (userId) => {
     ],
   });
   return friendships
-    .map((f) => (f.userId === userId ? f.friend : f.user))
+    .map((f) => (f.userId === userId ? f.friend! : f.user!))
     .map(({ id, username, createdAt }) => ({ id, username, createdAt }));
 };
 
 /** A pending request sent *to* this user, or null. */
-const findPendingRequest = (requestId, userId) =>
-  UserFriends.findOne({ where: { id: requestId, friendId: userId, status: "pending" } });
+const findPendingRequest = (requestId: string, userId: number) =>
+  UserFriends.findOne({ where: { id: Number(requestId), friendId: userId, status: "pending" } });
 
 // POST /api/friends/add  { friendId }
-export const sendFriendRequest = async (req, res) => {
-  const userId = req.user.id;
+export const sendFriendRequest = async (req: Request, res: Response) => {
+  const userId = req.user!.id;
   const friendId = Number(req.body.friendId);
 
   if (friendId === userId) {
@@ -57,9 +58,9 @@ export const sendFriendRequest = async (req, res) => {
 };
 
 // POST /api/friends/accept/:requestId
-export const acceptFriendRequest = async (req, res) => {
+export const acceptFriendRequest = async (req: Request, res: Response) => {
   try {
-    const request = await findPendingRequest(req.params.requestId, req.user.id);
+    const request = await findPendingRequest(req.params.requestId, req.user!.id);
     if (!request) {
       return res.status(404).json({ error: "Friend request not found" });
     }
@@ -72,9 +73,9 @@ export const acceptFriendRequest = async (req, res) => {
 };
 
 // POST /api/friends/reject/:requestId
-export const rejectFriendRequest = async (req, res) => {
+export const rejectFriendRequest = async (req: Request, res: Response) => {
   try {
-    const request = await findPendingRequest(req.params.requestId, req.user.id);
+    const request = await findPendingRequest(req.params.requestId, req.user!.id);
     if (!request) {
       return res.status(404).json({ error: "Friend request not found" });
     }
@@ -87,10 +88,10 @@ export const rejectFriendRequest = async (req, res) => {
 };
 
 // GET /api/friends/requests  (requests waiting on the current user)
-export const getFriendRequests = async (req, res) => {
+export const getFriendRequests = async (req: Request, res: Response) => {
   try {
     const friendRequests = await UserFriends.findAll({
-      where: { friendId: req.user.id, status: "pending" },
+      where: { friendId: req.user!.id, status: "pending" },
       include: [{ model: User, as: "user", attributes: ["id", "username"] }],
     });
     res.json({ friendRequests });
@@ -101,9 +102,9 @@ export const getFriendRequests = async (req, res) => {
 };
 
 // GET /api/friends/list
-export const getFriendsList = async (req, res) => {
+export const getFriendsList = async (req: Request, res: Response) => {
   try {
-    res.json({ friends: await findFriends(req.user.id) });
+    res.json({ friends: await findFriends(req.user!.id) });
   } catch (error) {
     console.error("Error fetching friends list:", error);
     res.status(500).json({ error: "Error fetching friends list" });
