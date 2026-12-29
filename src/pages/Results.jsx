@@ -36,23 +36,27 @@ function ChallengeScoreboard({ challengeId }) {
 
   const players = [
     {
+      id: challenge.challenger?.id,
       name: challenge.challenger?.username,
       score: challenge.challengerScore,
       time: challenge.challengerTimeTaken,
     },
     {
+      id: challenge.challenged?.id,
       name: challenge.challenged?.username,
       score: challenge.challengedScore,
       time: challenge.challengedTimeTaken,
     },
   ];
 
+  const winner = players.find((player) => player.id === challenge.winnerId);
+
   return (
     <>
       {challenge.status === "completed" && (
         <div className="challenge-winner">
           <h3>
-            {challenge.winner ? `🎉 Winner: ${challenge.winner.username}` : "🤝 It's a draw!"}
+            {winner ? `🎉 Winner: ${winner.name}` : "🤝 It's a draw!"}
           </h3>
         </div>
       )}

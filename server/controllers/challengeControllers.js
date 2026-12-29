@@ -144,14 +144,6 @@ export const getChallengeDetails = async (req, res) => {
       return res.status(403).json({ error: "Access denied" });
     }
 
-    // Get winner info if challenge is completed
-    if (challenge.winnerId) {
-      const winner = await User.findByPk(challenge.winnerId, {
-        attributes: ["id", "username"],
-      });
-      challenge.dataValues.winner = winner;
-    }
-
     res.status(200).json({ challenge });
   } catch (error) {
     console.error("Error fetching challenge details:", error);
