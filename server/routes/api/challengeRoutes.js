@@ -1,6 +1,6 @@
 import express from "express";
 import { authenticateToken } from "../../middleware/auth.ts";
-import { createChallenge, getPendingChallenges, acceptChallenge, getChallengeDetails } from "../../controllers/challengeControllers.js";
+import { createChallenge, getPendingChallenges, acceptChallenge, getChallengeDetails } from "../../controllers/challengeControllers.ts";
 
 const router = express.Router();
 

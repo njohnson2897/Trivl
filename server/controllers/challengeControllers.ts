@@ -1,15 +1,16 @@
 import { Challenge, User, UserFriends } from "../models/index.ts";
 import { fetchTriviaQuestions } from "../utils/trivia.ts";
 import { Op } from "sequelize";
+import type { Request, Response } from "express";
 
 // Never sent to the browser: quiz sessions serve the questions and grade the answers.
 const HIDDEN_FIELDS = ["questions", "challengerAnswers", "challengedAnswers"];
 
 // Create a new challenge
-export const createChallenge = async (req, res) => {
+export const createChallenge = async (req: Request, res: Response) => {
   try {
-    const { challengedId } = req.body;
-    const challengerId = req.user.id;
+    const challengedId = Number(req.body.challengedId);
+    const challengerId = req.user!.id;
 
     // Validate that the challenged user exists
     const challengedUser = await User.findByPk(challengedId);
@@ -55,9 +56,9 @@ export const createChallenge = async (req, res) => {
 };
 
 // Get pending challenges for the current user
-export const getPendingChallenges = async (req, res) => {
+export const getPendingChallenges = async (req: Request, res: Response) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user!.id;
 
     const challenges = await Challenge.findAll({
       where: {
@@ -83,14 +84,14 @@ export const getPendingChallenges = async (req, res) => {
 };
 
 // Accept a challenge (start the quiz)
-export const acceptChallenge = async (req, res) => {
+export const acceptChallenge = async (req: Request, res: Response) => {
   try {
     const { challengeId } = req.params;
-    const userId = req.user.id;
+    const userId = req.user!.id;
 
     const challenge = await Challenge.findOne({
       where: {
-        id: challengeId,
+        id: Number(challengeId),
         challengedId: userId,
         status: "pending",
       },
@@ -111,10 +112,10 @@ export const acceptChallenge = async (req, res) => {
 };
 
 // Get challenge details
-export const getChallengeDetails = async (req, res) => {
+export const getChallengeDetails = async (req: Request, res: Response) => {
   try {
     const { challengeId } = req.params;
-    const userId = req.user.id;
+    const userId = req.user!.id;
 
     const challenge = await Challenge.findByPk(challengeId, {
       attributes: { exclude: HIDDEN_FIELDS },
