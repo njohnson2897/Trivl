@@ -1,7 +1,7 @@
 import { Achievement, User, Score, UserFriends } from "../models/index.ts";
 
-// Define all possible achievements
-const allAchievements = [
+// Every achievement. criteria.type picks the check in CRITERIA_CHECKS below.
+const ACHIEVEMENTS = [
   {
     name: "Trivia Rookie",
     description: "Complete your first quiz",
@@ -94,6 +94,33 @@ const allAchievements = [
   },
 ];
 
+const hourOf = (score) => new Date(score.date_taken).getHours();
+const isWeekend = (score) => [0, 6].includes(new Date(score.date_taken).getDay());
+const average = (scores) => scores.reduce((sum, score) => sum + score.quiz_score, 0) / scores.length;
+
+// How each criteria type is judged. `scores` is newest first.
+const CRITERIA_CHECKS = {
+  games_played: ({ scores }, value) => scores.length >= value,
+  score: ({ scores }, value) => scores.some((score) => score.quiz_score >= value),
+  perfect_score: ({ scores }, value) =>
+    scores.filter((score) => score.quiz_score === 10).length >= value,
+  time: ({ scores }, value) => scores.some((score) => score.time_taken <= value),
+  average_score: ({ scores }, value) =>
+    scores.length >= 10 && average(scores.slice(0, 10)) >= value,
+  perfect_streak: ({ scores }, value) =>
+    scores.slice(0, value).every((score) => score.quiz_score === 10),
+  quick_quizzes: ({ scores }, value) =>
+    scores.filter((score) => score.time_taken <= 45).length >= value,
+  categories: ({ scores }, value) =>
+    new Set(scores.flatMap((score) => score.categories)).size >= value,
+  night_quiz: ({ scores }, value) =>
+    scores.filter((score) => hourOf(score) >= 22 || hourOf(score) < 4).length >= value,
+  morning_quiz: ({ scores }, value) =>
+    scores.filter((score) => hourOf(score) >= 4 && hourOf(score) < 8).length >= value,
+  weekend_quizzes: ({ scores }, value) => scores.filter(isWeekend).length >= value,
+  friends: ({ friendCount }, value) => friendCount >= value,
+};
+
 // Get all achievements for a user
 export const getUserAchievements = async (req, res) => {
   try {
@@ -112,7 +139,7 @@ export const getUserAchievements = async (req, res) => {
     });
 
     // Map all possible achievements, marking unachieved ones
-    const achievements = allAchievements.map((achievement) => {
+    const achievements = ACHIEVEMENTS.map((achievement) => {
       const userAchievement = userAchievements.find(
         (a) => a.name === achievement.name
       );
@@ -132,138 +159,24 @@ export const getUserAchievements = async (req, res) => {
   }
 };
 
-// Check and update achievements after a quiz completion
+// Award any achievements the user has newly earned (called after each saved score)
 export const checkAchievements = async (userId) => {
   try {
-    // Get user's scores
-    const scores = await Score.findAll({
-      where: { user_id: userId },
-      order: [["date_taken", "DESC"]],
-    });
+    const [scores, friendCount, earned] = await Promise.all([
+      Score.findAll({ where: { user_id: userId }, order: [["date_taken", "DESC"]] }),
+      UserFriends.count({ where: { userId } }),
+      Achievement.findAll({ where: { user_id: userId }, attributes: ["name"] }),
+    ]);
+    const alreadyEarned = new Set(earned.map((achievement) => achievement.name));
+    const stats = { scores, friendCount };
 
-    // Calculate statistics
-    const totalGames = scores.length;
-    const perfectScores = scores.filter(
-      (score) => score.quiz_score === 10
-    ).length;
-    const fastestTime = Math.min(...scores.map((score) => score.time_taken));
-
-    // Calculate additional statistics
-    const recentScores = scores.slice(0, 10); // Last 10 scores
-    const recentAverage =
-      recentScores.length > 0
-        ? recentScores.reduce((sum, score) => sum + score.quiz_score, 0) /
-          recentScores.length
-        : 0;
-
-    const quickQuizzes = scores.filter(
-      (score) => score.time_taken <= 45
-    ).length;
-    const uniqueCategories = new Set(
-      scores.map((score) => score.categories).flat()
-    ).size;
-
-    const weekendQuizzes = scores.filter((score) => {
-      const date = new Date(score.date_taken);
-      return date.getDay() === 0 || date.getDay() === 6;
-    }).length;
-
-    // Get user's friend count using UserFriends model
-    const friendCount = await UserFriends.count({
-      where: { userId: userId },
-    });
-
-    // Check each achievement
-    const achievementChecks = [
-      {
-        name: "Trivia Rookie",
-        achieved: totalGames >= 1,
-      },
-      {
-        name: "High Scorer",
-        achieved: scores.some((score) => score.quiz_score >= 8),
-      },
-      {
-        name: "Perfect Round",
-        achieved: perfectScores >= 1,
-      },
-      {
-        name: "Speed Demon",
-        achieved: fastestTime <= 30,
-      },
-      {
-        name: "Quiz Master",
-        achieved: totalGames >= 10,
-      },
-      {
-        name: "Trivia Enthusiast",
-        achieved: totalGames >= 25,
-      },
-      {
-        name: "Trivia Legend",
-        achieved: totalGames >= 50,
-      },
-      {
-        name: "Consistent Performer",
-        achieved: recentAverage >= 8 && recentScores.length >= 10,
-      },
-      {
-        name: "Perfect Streak",
-        achieved: scores.slice(0, 3).every((score) => score.quiz_score === 10),
-      },
-      {
-        name: "Quick Thinker",
-        achieved: quickQuizzes >= 5,
-      },
-      {
-        name: "Category Master",
-        achieved: uniqueCategories >= 5,
-      },
-      {
-        name: "Night Owl",
-        achieved: scores.some((score) => {
-          const hour = new Date(score.date_taken).getHours();
-          return hour >= 22 || hour < 4;
-        }),
-      },
-      {
-        name: "Early Bird",
-        achieved: scores.some((score) => {
-          const hour = new Date(score.date_taken).getHours();
-          return hour >= 4 && hour < 8;
-        }),
-      },
-      {
-        name: "Weekend Warrior",
-        achieved: weekendQuizzes >= 5,
-      },
-      {
-        name: "Social Butterfly",
-        achieved: friendCount >= 5,
-      },
-    ];
-
-    // Create new achievements
-    for (const check of achievementChecks) {
-      const existingAchievement = await Achievement.findOne({
-        where: {
-          user_id: userId,
-          name: check.name,
-        },
-      });
-
-      if (!existingAchievement && check.achieved) {
-        const achievement = allAchievements.find((a) => a.name === check.name);
-        await Achievement.create({
-          user_id: userId,
-          name: achievement.name,
-          description: achievement.description,
-          criteria: achievement.criteria,
-          icon: achievement.icon,
-          date_achieved: new Date(),
-        });
-      }
-    }
+    const newlyEarned = ACHIEVEMENTS.filter(
+      ({ name, criteria }) =>
+        !alreadyEarned.has(name) && CRITERIA_CHECKS[criteria.type](stats, criteria.value)
+    );
+    await Achievement.bulkCreate(
+      newlyEarned.map((achievement) => ({ ...achievement, user_id: userId, date_achieved: new Date() }))
+    );
   } catch (error) {
     console.error("Error checking achievements:", error);
   }
