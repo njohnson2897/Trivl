@@ -1,4 +1,6 @@
+import { Op } from "sequelize";
 import { Achievement, User, Score, UserFriends } from "../models/index.ts";
+import { timeCT } from "../utils/dates.ts";
 
 // Every achievement. criteria.type picks the check in CRITERIA_CHECKS below.
 const ACHIEVEMENTS = [
@@ -94,8 +96,11 @@ const ACHIEVEMENTS = [
   },
 ];
 
-const hourOf = (score) => new Date(score.date_taken).getHours();
-const isWeekend = (score) => [0, 6].includes(new Date(score.date_taken).getDay());
+// Players are in Chicago; the server's own clock is UTC.
+const hourOf = (score) => timeCT(score.date_taken).hour;
+const isWeekend = (score) => ["Sat", "Sun"].includes(timeCT(score.date_taken).weekday);
+// In Blitz and Survival the clock decides how long a quiz takes, so speed doesn't count there.
+const untimed = (scores) => scores.filter((score) => !["blitz", "survival"].includes(score.quiz_mode));
 const average = (scores) => scores.reduce((sum, score) => sum + score.quiz_score, 0) / scores.length;
 
 // How each criteria type is judged. `scores` is newest first.
@@ -104,15 +109,17 @@ const CRITERIA_CHECKS = {
   score: ({ scores }, value) => scores.some((score) => score.quiz_score >= value),
   perfect_score: ({ scores }, value) =>
     scores.filter((score) => score.quiz_score === 10).length >= value,
-  time: ({ scores }, value) => scores.some((score) => score.time_taken <= value),
+  time: ({ scores }, value) => untimed(scores).some((score) => score.time_taken <= value),
   average_score: ({ scores }, value) =>
     scores.length >= 10 && average(scores.slice(0, 10)) >= value,
   perfect_streak: ({ scores }, value) =>
-    scores.slice(0, value).every((score) => score.quiz_score === 10),
+    scores.length >= value && scores.slice(0, value).every((score) => score.quiz_score === 10),
   quick_quizzes: ({ scores }, value) =>
-    scores.filter((score) => score.time_taken <= 45).length >= value,
+    untimed(scores).filter((score) => score.time_taken <= 45).length >= value,
   categories: ({ scores }, value) =>
-    new Set(scores.flatMap((score) => score.categories)).size >= value,
+    new Set(
+      scores.filter((score) => score.quiz_mode === "category").map((score) => score.category_name)
+    ).size >= value,
   night_quiz: ({ scores }, value) =>
     scores.filter((score) => hourOf(score) >= 22 || hourOf(score) < 4).length >= value,
   morning_quiz: ({ scores }, value) =>
@@ -164,7 +171,9 @@ export const checkAchievements = async (userId) => {
   try {
     const [scores, friendCount, earned] = await Promise.all([
       Score.findAll({ where: { user_id: userId }, order: [["date_taken", "DESC"]] }),
-      UserFriends.count({ where: { userId } }),
+      UserFriends.count({
+        where: { status: "accepted", [Op.or]: [{ userId }, { friendId: userId }] },
+      }),
       Achievement.findAll({ where: { user_id: userId }, attributes: ["name"] }),
     ]);
     const alreadyEarned = new Set(earned.map((achievement) => achievement.name));
